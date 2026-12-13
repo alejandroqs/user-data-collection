@@ -255,9 +255,9 @@ class UDC_Shortcode
 
     public function enqueue_form_behavior()
     {
-        wp_enqueue_style('udc-form-default', UDC_PLUGIN_URL . 'assets/forms/default.css', [], '1.14.1');
-        wp_enqueue_script('udc-minor', UDC_PLUGIN_URL . 'assets/forms/minor.js', [], '1.14.1', true);
-        wp_register_script('udc-forms', false, [], '1.14.1', true);
+        wp_enqueue_style('udc-form-default', UDC_PLUGIN_URL . 'assets/forms/default.css', [], '1.14.2');
+        wp_enqueue_script('udc-minor', UDC_PLUGIN_URL . 'assets/forms/minor.js', [], '1.14.2', true);
+        wp_register_script('udc-forms', false, [], '1.14.2', true);
         wp_enqueue_script('udc-forms');
         wp_add_inline_script('udc-forms', <<<'JS'
 function udcShowResult() {
@@ -267,55 +267,93 @@ function udcShowResult() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', udcShowResult);
 else udcShowResult();
 var udcPending = new WeakMap();
+function udcLockForm(form, state) {
+    form.dataset.udcSubmitting = state;
+    form.setAttribute('aria-busy', 'true');
+    Array.prototype.forEach.call(form.querySelectorAll('button[type="submit"], input[type="submit"]'), function (button) {
+        if (!button.disabled) {
+            button.dataset.udcDisabled = '1';
+            button.disabled = true;
+        }
+    });
+}
 document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches('.udc-form, .udc-piercing-form') || event.defaultPrevented) return;
     if (form.dataset.udcSubmitting === 'ready') {
-        form.dataset.udcSubmitting = 'sent';
-        form.setAttribute('aria-busy', 'true');
-        form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (button) { if (!button.disabled) { button.dataset.udcDisabled = '1'; button.disabled = true; } });
+        udcLockForm(form, 'sent');
         return;
     }
-    if (form.dataset.udcSubmitting === '1') { event.preventDefault(); return; }
-    if (form.dataset.udcSubmitting === 'sent') { event.preventDefault(); return; }
+    if (form.dataset.udcSubmitting) { event.preventDefault(); return; }
     event.preventDefault();
     var submitter = event.submitter;
-    form.dataset.udcSubmitting = '1';
-    form.setAttribute('aria-busy', 'true');
-    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (button) { if (!button.disabled) { button.dataset.udcDisabled = '1'; button.disabled = true; } });
+    udcLockForm(form, 'refreshing');
     var notice = form.querySelector('.udc-refresh-error');
     if (!notice) { notice = document.createElement('p'); notice.className = 'udc-refresh-error'; notice.setAttribute('role', 'alert'); form.appendChild(notice); }
     notice.textContent = '';
-    var controller = new AbortController();
-    udcPending.set(form, controller);
-    var timer = setTimeout(function () { controller.abort(); }, 10000);
-    var body = new URLSearchParams({action: 'udc_refresh_nonce', form_type: form.dataset.udcType});
-    fetch(form.dataset.udcAjax, {method: 'POST', credentials: 'same-origin', mode: 'same-origin', headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'}, body: body.toString(), signal: controller.signal})
-        .then(function (response) { if (!response.ok) throw new Error('Request failed'); return response.json(); })
-        .then(function (result) {
-            if (udcPending.get(form) !== controller) return;
+    var request = new XMLHttpRequest();
+    udcPending.set(form, request);
+    function showFailure() {
+        udcPending.delete(form);
+        udcRestoreForm(form);
+        notice.textContent = form.dataset.udcError;
+    }
+    request.onerror = request.ontimeout = function () {
+        if (udcPending.get(form) === request) showFailure();
+    };
+    request.onload = function () {
+        if (udcPending.get(form) !== request) return;
+        try {
+            if (request.status < 200 || request.status >= 300) throw new Error('Request failed');
+            var result = JSON.parse(request.responseText);
             if (!result || result.success !== true || !result.data || typeof result.data.nonce !== 'string' || !result.data.nonce.trim()) throw new Error('Invalid response');
             var nonce = form.querySelector('[name="udc_form_nonce"]');
             if (!nonce) throw new Error('Missing nonce field');
             nonce.value = result.data.nonce;
             udcRestoreForm(form);
             form.dataset.udcSubmitting = 'ready';
-            if (submitter && submitter.form === form && !submitter.disabled) form.requestSubmit(submitter);
-            else form.requestSubmit();
+            if (!submitter || submitter.form !== form || submitter.disabled) submitter = null;
+            if (typeof form.requestSubmit === 'function') {
+                if (submitter) form.requestSubmit(submitter);
+                else form.requestSubmit();
+            } else {
+                // Native button activation still runs constraint validation and submit listeners.
+                var button = submitter || form.querySelector('button[type="submit"]:enabled, input[type="submit"]:enabled');
+                if (!button) throw new Error('Missing submit button');
+                button.click();
+            }
             if (form.dataset.udcSubmitting === 'ready') udcRestoreForm(form);
-        })
-        .catch(function () { if (udcPending.get(form) === controller) { udcRestoreForm(form); notice.textContent = form.dataset.udcError; } })
-        .finally(function () { clearTimeout(timer); if (udcPending.get(form) === controller) udcPending.delete(form); });
+            udcPending.delete(form);
+        } catch (error) {
+            showFailure();
+        }
+    };
+    try {
+        var endpoint = document.createElement('a');
+        endpoint.href = form.dataset.udcAjax;
+        if (endpoint.protocol !== window.location.protocol || endpoint.host !== window.location.host) {
+            throw new Error('Invalid AJAX origin');
+        }
+        request.open('POST', endpoint.href);
+        request.timeout = 10000;
+        request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded;charset=UTF-8');
+        request.send('action=udc_refresh_nonce&form_type=' + encodeURIComponent(form.dataset.udcType));
+    } catch (error) {
+        showFailure();
+    }
 });
 function udcRestoreForm(form) {
     delete form.dataset.udcSubmitting;
     form.removeAttribute('aria-busy');
-    form.querySelectorAll('[data-udc-disabled="1"]').forEach(function (button) { button.disabled = false; delete button.dataset.udcDisabled; });
+    Array.prototype.forEach.call(form.querySelectorAll('[data-udc-disabled="1"]'), function (button) {
+        button.disabled = false;
+        delete button.dataset.udcDisabled;
+    });
 }
 window.addEventListener('pageshow', function () {
-    document.querySelectorAll('form[data-udc-submitting]').forEach(function (form) {
-        var controller = udcPending.get(form);
-        if (controller) { udcPending.delete(form); controller.abort(); }
+    Array.prototype.forEach.call(document.querySelectorAll('form[data-udc-submitting]'), function (form) {
+        var request = udcPending.get(form);
+        if (request) { udcPending.delete(form); request.abort(); }
         udcRestoreForm(form);
     });
 });

@@ -2,6 +2,8 @@
 
 ## Public nonce renewal: local validation
 
+**Verified, executed for browser compatibility:** the nonce refresh suite passed in Edge and Playwright WebKit with synthetic responses, including both forms with `requestSubmit()`, `fetch()` and `AbortController` made unavailable. The existing Edge form suite, `php tests/nonce-refresh.php` and PHP lint of the shared handler also passed. **Unknown:** behavior on the affected iPad and its installed Safari version.
+
 **Verified, executed:** `php tests/nonce-refresh.php`, `php tests/forms-review.php`, `php tests/guardian.php`, `php tests/confirmation-removal.php`, PHP lint for the entrypoint and files under `includes/`, and `git diff --check` passed. After `php tests/forms.php --preview`, `node tests/nonce-refresh-browser.cjs` and `node tests/forms-browser.cjs` passed using Edge and synthetic data. These tests use WordPress/database doubles and intercepted browser responses; they do not verify actual WordPress sessions, real HTTP cache headers, a database insertion or IONOS/Cerber behavior. Docker was unavailable. Production acceptance remains open in [Pending work](backlog.md).
 
 **Answers:** Which development environment, discovery tools, translation process, and quality gates are actually available or absent.

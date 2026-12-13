@@ -92,7 +92,7 @@ Shared form styles force only actual buttons and download-button links (a.udc-do
 Both services delegate the honeypot check to shared save_submission(); see [Public-form honeypot](data-security-privacy.md#public-form-honeypot) for the exact acceptance and compatibility contract.
 
 
-**Verified from source:** the shared submit handler requests a fresh service-specific nonce before resuming the ordinary POST. It sends only the AJAX action and form type, locks only that form, and restores controls on failure or pageshow. A failed or invalid response does not submit the form; the visitor may retry. Without JavaScript the HTML nonce is submitted normally. This is browser interaction protection; there is no server-side exactly-once guarantee if scripts are disabled or requests are replayed. See [cache and nonce operations](data-security-privacy.md#public-form-token-caching-investigation-2026-10-29).
+**Verified from source:** the shared submit handler requests a fresh service-specific nonce using same-origin XMLHttpRequest before resuming the ordinary POST. It sends only the AJAX action and form type, locks only that form, and restores controls on failure or pageshow. Browsers without `requestSubmit()` activate the enabled submit button so native validation and existing submit listeners still run. A failed or invalid response does not submit the form and the visitor may retry. Without JavaScript the HTML nonce is submitted normally. This is browser interaction protection. There is no server-side exactly-once guarantee if scripts are disabled or requests are replayed. See [cache and nonce operations](data-security-privacy.md#public-form-token-caching-investigation-2026-10-29).
 
 ## Dependencies and current implementation characteristics
 
