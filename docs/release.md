@@ -12,9 +12,13 @@
 
 ## Current version metadata
 
-The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.0`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.0`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
+The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.1`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.1`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
 
 The local tags include `v1.5.0`, earlier `v1.x` tags, and the historical unprefixed tags `1.4.2`, `1.4.1`, and `1.4.0`. The `vX.Y.Z` convention matches the workflow's `v*` trigger; the historical unprefixed tags do not. This document does not claim whether a remote release was created for any tag.
+
+## Release 1.15.1
+
+**Verified from source:** the administrative health answers use translated badges, the Details button uses the primary style, and the desktop list adjusts its minimum width and date-of-birth column. The synchronized version marker advances without a table schema change. See [Administrative list columns](architecture.md#administrative-list-columns) and [Pending work](backlog.md#admin-list-02--administrative-list-columns-and-default-order) for validation boundaries.
 
 ## Release 1.15.0
 

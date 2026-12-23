@@ -142,7 +142,15 @@ class UDC_List_Table extends WP_List_Table
                 return UDC_Guardian::badge($item);
             case 'health_good':
             case 'health_allergies':
-                return esc_html(UDC_Shortcode::health_answer($item->$column_name));
+                $answer = (string) ($item->$column_name ?? '');
+                if ('1' !== $answer && '0' !== $answer) {
+                    return '<span class="udc-health-badge udc-health-unknown">' . esc_html__('Not sure', 'user-data-collection') . '</span>';
+                }
+
+                $yes = '1' === $answer;
+                $state = ($yes === ('health_good' === $column_name)) ? 'positive' : 'negative';
+                $label = UDC_i18n::translate($yes ? 'answer_yes' : 'answer_no');
+                return '<span class="udc-health-badge udc-health-' . $state . '">' . esc_html($label) . '</span>';
             case 'created_at':
                 return esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($item->$column_name)));
             default:
@@ -154,7 +162,7 @@ class UDC_List_Table extends WP_List_Table
     {
         $view_url = add_query_arg(['page' => $this->is_piercing ? 'udc-piercings' : 'udc-submissions', 'action' => 'view', 'id' => $item->id], admin_url('admin.php'));
 
-        return sprintf('<a class="button button-small" href="%s">%s</a>', esc_url($view_url), esc_html__('Details', 'user-data-collection'));
+        return sprintf('<a class="button button-primary button-small" href="%s">%s</a>', esc_url($view_url), esc_html__('Details', 'user-data-collection'));
     }
 
     public function print_column_headers($with_id = true)

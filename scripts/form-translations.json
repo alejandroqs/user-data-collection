@@ -104,7 +104,8 @@
       "Good Health": "Good health",
       "Actions": "Actions",
       "Details": "Details",
-      "Allergies": "Allergies"
+      "Allergies": "Allergies",
+      "Not sure": "Not sure"
     },
     "download": {
       "invalid_request": "Invalid document request.",
@@ -266,7 +267,8 @@
       "Good Health": "Buena salud",
       "Actions": "Acciones",
       "Details": "Detalles",
-      "Allergies": "Alergias"
+      "Allergies": "Alergias",
+      "Not sure": "No sé"
     },
     "download": {
       "invalid_request": "Solicitud de documento no válida.",
@@ -428,7 +430,8 @@
       "Good Health": "Gute Gesundheit",
       "Actions": "Aktionen",
       "Details": "Details",
-      "Allergies": "Allergien"
+      "Allergies": "Allergien",
+      "Not sure": "Nicht sicher"
     },
     "download": {
       "invalid_request": "Ungültige Dokumentanfrage.",
@@ -590,7 +593,8 @@
       "Good Health": "Buona salute",
       "Actions": "Azioni",
       "Details": "Dettagli",
-      "Allergies": "Allergie"
+      "Allergies": "Allergie",
+      "Not sure": "Non so"
     },
     "download": {
       "invalid_request": "Richiesta di documento non valida.",
@@ -700,7 +704,8 @@
       "Good Health": "Bonne santé",
       "Actions": "Actions",
       "Details": "Détails",
-      "Allergies": "Allergies"
+      "Allergies": "Allergies",
+      "Not sure": "Je ne sais pas"
     },
     "download": {
       "invalid_request": "Demande de document non valide.",

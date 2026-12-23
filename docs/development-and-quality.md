@@ -26,7 +26,7 @@ The plugin header and PDF runtime require PHP 7.4+. The repository does not decl
 
 ## Translations
 
-**Current source:** the generator requires 141 message IDs per locale, including QR administration labels and the administrative list labels `Good Health`, `Allergies`, `Actions` and `Details`. Counts and versions in dated execution records describe their original checkpoints.
+**Current source:** the generator requires 142 message IDs per locale, including QR administration labels and the administrative list labels `Good Health`, `Allergies`, `Actions`, `Details` and `Not sure`. Counts and versions in dated execution records describe their original checkpoints.
 
 **Verified, generated and checked on 2026-10-25:** bundled catalogs cover the new piercing form, the four explicit health-answer strings and eight new administration strings (64 required message IDs per locale). Existing variants are de_CH, de_DE, en_GB, es_ES, fr, fr_CH, fr_FR, it_CH and it_IT. Every PO has a matching compiled MO and the language header matches its filename. POT and PO project metadata now match plugin version 1.8.0. Two identical pre-existing POT duplicates were normalized; 1,538 pre-existing nonempty translations were compared with Git HEAD and preserved exactly.
 

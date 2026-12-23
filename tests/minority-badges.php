@@ -55,6 +55,8 @@ if (in_array('--locales', $argv ?? [], true)) {
         check($translated_columns['health_allergies'] === $catalog['Allergies'], $locale . ': translated latex allergy heading');
         check($translated_columns['actions'] === $catalog['Actions'] && array_key_last($translated_columns) === 'actions', $locale . ': translated actions heading is final');
         check(str_contains($table->column_actions((object) ['id' => 7]), '>' . esc_html($catalog['Details']) . '</a>'), $locale . ': translated details button');
+        $health_badge = $table->column_default((object) ['health_allergies' => '2'], 'health_allergies');
+        check(str_contains($health_badge, '>' . esc_html($catalog['Not sure']) . '</span>'), $locale . ': translated uncertain health badge');
         foreach ([0 => 'No', 1 => 'Yes'] as $value => $source) {
             $badge = $table->column_default((object) ['minor_declared' => $value, 'dob' => '1990-01-01'], 'minor');
             check(str_contains($badge, '>' . esc_html($catalog[$source]) . '</span>'), $locale . ': translated ' . $source . ' badge');

@@ -251,10 +251,12 @@ check($headers[3] === 'last_name', 'Responsive primary column is last name');
 check(array_key_first($columns) === $headers[3], 'Primary column comes first so mobile CSS hides every secondary column');
 check(!method_exists($table, 'handle_row_actions') || (new ReflectionMethod($table, 'handle_row_actions'))->getDeclaringClass()->getName() === 'WP_List_Table', 'UDC_List_Table does not declare handle_row_actions so the core toggle applies');
 $details = $table->column_actions((object) $current);
-check(substr_count($details, '<a ') === 1 && str_contains($details, 'class="button button-small"') && str_contains($details, 'action=view') && str_contains($details, 'id=7') && str_contains($details, '>Details</a>') && !str_contains($details, 'View Details'), 'Single Details button links to the tattoo detail view');
-foreach ([1 => 'Yes', 0 => 'No', 2 => 'Not sure / discuss in person'] as $health_value => $health_expected) {
+check(substr_count($details, '<a ') === 1 && str_contains($details, 'class="button button-primary button-small"') && str_contains($details, 'action=view') && str_contains($details, 'id=7') && str_contains($details, '>Details</a>') && !str_contains($details, 'View Details'), 'Single Details button links to the tattoo detail view');
+foreach ([1 => 'Yes', 0 => 'No', 2 => 'Not sure'] as $health_value => $health_expected) {
     foreach (['health_good', 'health_allergies'] as $health_column) {
-        check($table->column_default((object) [$health_column => $health_value], $health_column) === $health_expected, $health_column . ' renders ' . $health_expected . ' for stored answer ' . $health_value);
+        $health_state = 2 === $health_value ? 'unknown' : ((1 === $health_value) === ('health_good' === $health_column) ? 'positive' : 'negative');
+        $badge = $table->column_default((object) [$health_column => (string) $health_value], $health_column);
+        check($badge === '<span class="udc-health-badge udc-health-' . $health_state . '">' . $health_expected . '</span>', $health_column . ' renders the matching badge for stored answer ' . $health_value);
     }
 }
 $_GET = ['orderby' => 'id', 'order' => 'asc'];

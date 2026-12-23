@@ -17,12 +17,12 @@ class UDC_Admin
     {
         $page = isset($_GET['page']) && is_string($_GET['page']) ? wp_unslash($_GET['page']) : '';
         if (!current_user_can('manage_options') || !in_array($page, ['udc-submissions', 'udc-piercings'], true)) { return; }
-        wp_register_style('udc-admin', false, [], '1.15.0');
+        wp_register_style('udc-admin', false, [], '1.15.1');
         wp_enqueue_style('udc-admin');
-        wp_add_inline_style('udc-admin', '@media(min-width:783px){#udc-filter{overflow-x:auto}#udc-filter .wp-list-table{min-width:1100px;table-layout:auto}#udc-filter .column-dob{width:13em;white-space:nowrap}#udc-filter th.column-dob a{display:flex;align-items:center;gap:4px}#udc-filter th.column-dob .sorting-indicators{flex-shrink:0}#udc-filter .column-health_good{width:7em}#udc-filter .column-health_allergies{width:8em}#udc-filter .column-actions{width:7em;white-space:nowrap}#udc-filter .column-actions .button{white-space:nowrap}}');
+        wp_add_inline_style('udc-admin', '@media(min-width:783px){#udc-filter{overflow-x:auto}#udc-filter .wp-list-table{min-width:900px;table-layout:auto}#udc-filter .column-dob{width:8em}#udc-filter td.column-dob{white-space:nowrap}#udc-filter th.column-dob a{display:flex;align-items:center;gap:4px}#udc-filter th.column-dob .sorting-indicators{flex-shrink:0}#udc-filter .column-health_good{width:7em}#udc-filter .column-health_allergies{width:8em}#udc-filter .column-actions{width:7em;white-space:nowrap}#udc-filter .column-actions .button{white-space:nowrap}}');
         wp_add_inline_style('udc-admin', '#udc-filter th.sorted.asc .sorting-indicator.asc:before,#udc-filter th.sorted.desc .sorting-indicator.desc:before{color:#1d2327!important}#udc-filter th.sorted.asc .sorting-indicator.desc:before,#udc-filter th.sorted.desc .sorting-indicator.asc:before{color:#a7aaad!important}');
         wp_add_inline_style('udc-admin', '@media(forced-colors:active){#udc-filter th.sorted.asc .sorting-indicator.desc,#udc-filter th.sorted.desc .sorting-indicator.asc{display:none}}');
-        wp_add_inline_style('udc-admin', '.udc-minority-badge{display:inline-block;min-width:24px;padding:2px 9px;border-radius:999px;font-weight:600;line-height:1.6;text-align:center;white-space:nowrap;color:#fff}.udc-minority-no{background:#146c2e}.udc-minority-yes{background:#a61b1b}.udc-minority-unknown{background:#50575e}@media(min-width:783px){#udc-filter .column-minor{width:6em;white-space:nowrap}}');
+        wp_add_inline_style('udc-admin', '.udc-minority-badge,#udc-filter .udc-health-badge{display:inline-block;min-width:24px;padding:2px 9px;border-radius:999px;font-weight:600;line-height:1.6;text-align:center;white-space:nowrap;color:#fff}.udc-minority-no,#udc-filter .udc-health-positive{background:#146c2e}.udc-minority-yes,#udc-filter .udc-health-negative{background:#a61b1b}#udc-filter .udc-health-unknown{background:#ffdf80;color:#382600}.udc-minority-unknown{background:#50575e}@media(min-width:783px){#udc-filter .column-minor{width:6em;white-space:nowrap}}');
     }
 
     public function add_admin_menu()
