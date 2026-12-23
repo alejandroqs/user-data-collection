@@ -12,9 +12,15 @@
 
 ## Current version metadata
 
-The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.14.2`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.14.2`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
+The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.0`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.0`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
 
 The local tags include `v1.5.0`, earlier `v1.x` tags, and the historical unprefixed tags `1.4.2`, `1.4.1`, and `1.4.0`. The `vX.Y.Z` convention matches the workflow's `v*` trigger; the historical unprefixed tags do not. This document does not claim whether a remote release was created for any tag.
+
+## Release 1.15.0
+
+**Verified from source:** the administrative lists now show eleven columns and a single Details action, use submission date descending by default, describe allergy answers without specifying an allergen, preserve the effective sort marker, and reset pagination on filter changes. The page total is an integer and the inactive sort indicator is hidden in forced colors. No table schema change is introduced; advancing the synchronized database marker invokes the existing upgrade check.
+
+**Unknown:** native acceptance of the forced-colors and last-page corrections and the updated repository upgrade harness. Earlier isolated validation was reported by the user for the normal list flow. See [Pending work](backlog.md#admin-list-02--administrative-list-columns-and-default-order).
 
 ## Upgrade to 1.9.1
 

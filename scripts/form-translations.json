@@ -100,7 +100,11 @@
       "Submission error": "Submission error",
       "Tattoo": "Tattoo",
       "Piercing": "Piercing",
-      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent."
+      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.",
+      "Good Health": "Good health",
+      "Actions": "Actions",
+      "Details": "Details",
+      "Allergies": "Allergies"
     },
     "download": {
       "invalid_request": "Invalid document request.",
@@ -258,7 +262,11 @@
       "Submission error": "Error al enviar el formulario",
       "Tattoo": "Tatuaje",
       "Piercing": "Piercing",
-      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Los correos de diagnóstico están activados, pero falta la dirección de destino efectiva o no es válida. Configure una dirección válida para poder enviar alertas."
+      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Los correos de diagnóstico están activados, pero falta la dirección de destino efectiva o no es válida. Configure una dirección válida para poder enviar alertas.",
+      "Good Health": "Buena salud",
+      "Actions": "Acciones",
+      "Details": "Detalles",
+      "Allergies": "Alergias"
     },
     "download": {
       "invalid_request": "Solicitud de documento no válida.",
@@ -416,7 +424,11 @@
       "Submission error": "Fehler bei der Übermittlung",
       "Tattoo": "Tätowierung",
       "Piercing": "Piercing",
-      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Diagnose-E-Mails sind aktiviert, aber die wirksame Empfängeradresse fehlt oder ist ungültig. Geben Sie eine gültige Empfängeradresse ein, bevor Warnmeldungen gesendet werden können."
+      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Diagnose-E-Mails sind aktiviert, aber die wirksame Empfängeradresse fehlt oder ist ungültig. Geben Sie eine gültige Empfängeradresse ein, bevor Warnmeldungen gesendet werden können.",
+      "Good Health": "Gute Gesundheit",
+      "Actions": "Aktionen",
+      "Details": "Details",
+      "Allergies": "Allergien"
     },
     "download": {
       "invalid_request": "Ungültige Dokumentanfrage.",
@@ -574,7 +586,11 @@
       "Submission error": "Errore di invio",
       "Tattoo": "Tatuaggio",
       "Piercing": "Piercing",
-      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Le email diagnostiche sono attive, ma l’indirizzo di destinazione effettivo manca o non è valido. Configura un indirizzo valido per poter inviare gli avvisi."
+      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Le email diagnostiche sono attive, ma l’indirizzo di destinazione effettivo manca o non è valido. Configura un indirizzo valido per poter inviare gli avvisi.",
+      "Good Health": "Buona salute",
+      "Actions": "Azioni",
+      "Details": "Dettagli",
+      "Allergies": "Allergie"
     },
     "download": {
       "invalid_request": "Richiesta di documento non valida.",
@@ -680,7 +696,11 @@
       "Submission error": "Erreur lors de l’envoi",
       "Tattoo": "Tatouage",
       "Piercing": "Piercing",
-      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Les e-mails de diagnostic sont activés, mais l’adresse de destination effective est absente ou invalide. Configurez une adresse valide pour permettre l’envoi des alertes."
+      "Diagnostic emails are enabled, but the effective destination address is missing or invalid. Configure a valid destination before alerts can be sent.": "Les e-mails de diagnostic sont activés, mais l’adresse de destination effective est absente ou invalide. Configurez une adresse valide pour permettre l’envoi des alertes.",
+      "Good Health": "Bonne santé",
+      "Actions": "Actions",
+      "Details": "Détails",
+      "Allergies": "Allergies"
     },
     "download": {
       "invalid_request": "Demande de document non valide.",

@@ -10,6 +10,8 @@ if (!class_exists('WP_List_Table')) {
 class UDC_List_Table extends WP_List_Table
 {
     private $is_piercing;
+    private $effective_orderby = 'created_at';
+    private $effective_order = 'DESC';
 
     public function __construct($is_piercing = false)
     {
@@ -29,22 +31,23 @@ class UDC_List_Table extends WP_List_Table
     public function get_columns()
     {
         return [
-            'id' => __('ID', 'user-data-collection'),
             'last_name' => __('Last Name', 'user-data-collection'),
             'first_name' => __('First Name', 'user-data-collection'),
             'dob' => __('Date of Birth', 'user-data-collection'),
             'phone' => __('Phone', 'user-data-collection'),
-            'appointment_date' => __('Appt Date', 'user-data-collection'),
             'appointment_time' => __('Appt Time', 'user-data-collection'),
+            'appointment_date' => __('Appt Date', 'user-data-collection'),
             'created_at' => __('Sub. Date', 'user-data-collection'),
+            'health_good' => __('Good Health', 'user-data-collection'),
+            'health_allergies' => __('Allergies', 'user-data-collection'),
             'minor' => UDC_Guardian::translate('is_minor'),
+            'actions' => __('Actions', 'user-data-collection'),
         ];
     }
 
     protected function get_sortable_columns()
     {
         return [
-            'id' => ['id', false],
             'last_name' => ['last_name', false],
             'first_name' => ['first_name', false],
             'dob' => ['dob', false],
@@ -68,11 +71,11 @@ class UDC_List_Table extends WP_List_Table
         $past_count = $wpdb->get_var("SELECT COUNT(id) FROM $table_name WHERE appointment_date < '$today' AND $type_filter");
 
         $class = ($current == 'upcoming') ? ' class="current"' : '';
-        $upcoming_url = add_query_arg('appt_filter', 'upcoming');
+        $upcoming_url = add_query_arg(['appt_filter' => 'upcoming', 'paged' => false]);
         $views['upcoming'] = "<a href='{$upcoming_url}' {$class}>" . __('Upcoming', 'user-data-collection') . " <span class='count'>({$upcoming_count})</span></a>";
 
         $class = ($current == 'past') ? ' class="current"' : '';
-        $past_url = add_query_arg('appt_filter', 'past');
+        $past_url = add_query_arg(['appt_filter' => 'past', 'paged' => false]);
         $views['past'] = "<a href='{$past_url}' {$class}>" . __('Past', 'user-data-collection') . " <span class='count'>({$past_count})</span></a>";
 
         return $views;
@@ -89,7 +92,7 @@ class UDC_List_Table extends WP_List_Table
         $hidden = [];
         $sortable = $this->get_sortable_columns();
 
-        $this->_column_headers = [$columns, $hidden, $sortable, 'id'];
+        $this->_column_headers = [$columns, $hidden, $sortable, 'last_name'];
 
         $filter = isset($_REQUEST['appt_filter']) ? sanitize_text_field(wp_unslash($_REQUEST['appt_filter'])) : 'upcoming';
         $today = current_time('Y-m-d');
@@ -98,21 +101,21 @@ class UDC_List_Table extends WP_List_Table
         $where = "";
         if ($filter === 'upcoming') {
             $where = "WHERE appointment_date >= '$today' AND $type_filter";
-            $default_orderby = 'appointment_date';
-            $default_order = 'ASC';
         } else {
             $where = "WHERE appointment_date < '$today' AND $type_filter";
-            $default_orderby = 'created_at';
-            $default_order = 'DESC';
         }
 
-        $orderby = isset($_GET['orderby']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : $default_orderby;
-        $order = isset($_GET['order']) && strtolower(sanitize_text_field(wp_unslash($_GET['order']))) === 'asc' ? 'ASC' : (isset($_GET['order']) && strtolower(sanitize_text_field(wp_unslash($_GET['order']))) === 'desc' ? 'DESC' : $default_order);
-
-        $valid_columns = array_keys($this->get_sortable_columns());
-        if (!in_array($orderby, $valid_columns)) {
-            $orderby = $default_orderby;
+        $requested = isset($_GET['orderby']) && is_string($_GET['orderby']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : '';
+        if (isset($sortable[$requested])) {
+            $orderby = $requested;
+            $requested_order = isset($_GET['order']) && is_string($_GET['order']) ? strtolower(sanitize_text_field(wp_unslash($_GET['order']))) : '';
+            $order = $requested_order === 'desc' ? 'DESC' : 'ASC';
+        } else {
+            $orderby = 'created_at';
+            $order = 'DESC';
         }
+        $this->effective_orderby = $orderby;
+        $this->effective_order = $order;
 
         $current_page = $this->get_pagenum();
         $offset = ($current_page - 1) * $per_page;
@@ -120,7 +123,7 @@ class UDC_List_Table extends WP_List_Table
         $total_items = $wpdb->get_var("SELECT COUNT(id) FROM $table_name $where");
 
         $sql = "SELECT * FROM $table_name $where";
-        $sql .= " ORDER BY " . esc_sql($orderby) . " " . esc_sql($order);
+        $sql .= " ORDER BY " . esc_sql($orderby) . " " . esc_sql($order) . ", id " . esc_sql($order);
         $sql .= " LIMIT %d OFFSET %d";
 
         $this->items = $wpdb->get_results($wpdb->prepare($sql, $per_page, $offset));
@@ -128,7 +131,7 @@ class UDC_List_Table extends WP_List_Table
         $this->set_pagination_args([
             'total_items' => $total_items,
             'per_page' => $per_page,
-            'total_pages' => ceil($total_items / $per_page)
+            'total_pages' => (int) ceil($total_items / $per_page)
         ]);
     }
 
@@ -137,6 +140,9 @@ class UDC_List_Table extends WP_List_Table
         switch ($column_name) {
             case 'minor':
                 return UDC_Guardian::badge($item);
+            case 'health_good':
+            case 'health_allergies':
+                return esc_html(UDC_Shortcode::health_answer($item->$column_name));
             case 'created_at':
                 return esc_html(date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime($item->$column_name)));
             default:
@@ -144,19 +150,37 @@ class UDC_List_Table extends WP_List_Table
         }
     }
 
-    protected function handle_row_actions($item, $column_name, $primary)
+    public function column_actions($item)
     {
-        if ($column_name !== $primary) {
-            return '';
-        }
-
         $view_url = add_query_arg(['page' => $this->is_piercing ? 'udc-piercings' : 'udc-submissions', 'action' => 'view', 'id' => $item->id], admin_url('admin.php'));
 
-        $actions = [
-            'view' => sprintf('<a href="%s">%s</a>', esc_url($view_url), esc_html__('View Details', 'user-data-collection')),
-        ];
+        return sprintf('<a class="button button-small" href="%s">%s</a>', esc_url($view_url), esc_html__('Details', 'user-data-collection'));
+    }
 
-        return $this->row_actions($actions);
+    public function print_column_headers($with_id = true)
+    {
+        $has_orderby = array_key_exists('orderby', $_GET);
+        $has_order = array_key_exists('order', $_GET);
+        $previous_orderby = $has_orderby ? $_GET['orderby'] : null;
+        $previous_order = $has_order ? $_GET['order'] : null;
+
+        $_GET['orderby'] = $this->effective_orderby;
+        $_GET['order'] = strtolower($this->effective_order);
+
+        try {
+            parent::print_column_headers($with_id);
+        } finally {
+            if ($has_orderby) {
+                $_GET['orderby'] = $previous_orderby;
+            } else {
+                unset($_GET['orderby']);
+            }
+            if ($has_order) {
+                $_GET['order'] = $previous_order;
+            } else {
+                unset($_GET['order']);
+            }
+        }
     }
 
     public function single_row($item)

@@ -11,3 +11,7 @@ update_translations.php
 /tools/pdf-build/vendor/
 /runtime/pdf/
 /tmp/
+# Python bytecode cache (not versioned)
+__pycache__/
+# Local orchestration state (not versioned)
+/.opencode/

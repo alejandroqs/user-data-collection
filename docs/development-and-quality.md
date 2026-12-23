@@ -26,7 +26,7 @@ The plugin header and PDF runtime require PHP 7.4+. The repository does not decl
 
 ## Translations
 
-**Current source:** the generator requires 118 message IDs per locale, including QR administration labels. Counts and versions in dated execution records describe their original checkpoints.
+**Current source:** the generator requires 141 message IDs per locale, including QR administration labels and the administrative list labels `Good Health`, `Allergies`, `Actions` and `Details`. Counts and versions in dated execution records describe their original checkpoints.
 
 **Verified, generated and checked on 2026-10-25:** bundled catalogs cover the new piercing form, the four explicit health-answer strings and eight new administration strings (64 required message IDs per locale). Existing variants are de_CH, de_DE, en_GB, es_ES, fr, fr_CH, fr_FR, it_CH and it_IT. Every PO has a matching compiled MO and the language header matches its filename. POT and PO project metadata now match plugin version 1.8.0. Two identical pre-existing POT duplicates were normalized; 1,538 pre-existing nonempty translations were compared with Git HEAD and preserved exactly.
 
@@ -233,3 +233,25 @@ Run with the local PHP directory on PATH, Playwright resolvable through NODE_PAT
 **Verified, executed:** all nine PO/MO catalogs and PHP locale fallbacks pass with 118 required messages after regeneration using scripts/update-translations.py --write. PHP tests/minority-badges.php passes its inherited form/review/guardian checks. The local v1.13.1 ZIP passes the 362-file allowlist, packaged PHP lint, runtime hashes and ZIP integrity; git diff --check passes. Asset cache keys and plugin/npm/catalog metadata agree on 1.13.1.
 
 The complete native WordPress/MySQL and Edge behavior run above was executed immediately before this metadata bump with the same functional changes at 1.13.0. It was not rerun for 1.13.1; no additional native acceptance is implied. No schema or accepted-document changes were introduced by the bump. The ZIP is a local artifact; commit, tag, push, remote CI and deployment remain unexecuted.
+
+## Administrative list columns (2026-12-23)
+
+**Verified, executed with WordPress/database doubles and generated catalogs:** the commands below were run from the repository root for the eleven-column administrative lists. The updated `php tests/confirmation-removal.php` was first run against the pre-change list table and exited 255 at the eleven-column check; after the `UDC_List_Table` and `UDC_Admin` changes it exited 0.
+
+- `py -3 scripts/update-translations.py --write` — exit 0; nine locales reported 141 required strings each and nine PHP fallback checks passed. The previously documented 118 was already stale against the active generator before the four additions; the validator did not confirm 122, so this record uses the executed count of 141.
+- `py -3 scripts/update-translations.py` — exit 0; nine locales reported 141 required strings each and nine PHP fallback checks passed.
+- `php -l includes/class-udc-list-table.php`, `php -l includes/class-udc-admin.php`, `php -l tests/confirmation-removal.php`, `php -l tests/forms.php` and `php -l tests/minority-badges.php` — exit 0 for each file.
+- `php tests/confirmation-removal.php`, `php tests/forms.php`, `php tests/forms-review.php`, `php tests/guardian.php`, `php tests/minority-badges.php` and `php tests/nonce-refresh.php` — exit 0 for each suite; the confirmation suite covers the eleven columns, sortable allowlist, fallback and explicit sorts, health answers for stored 1/0/2, the single Details button, non-ownership of `handle_row_actions()`, and the effective-sort presentation and restoration in `print_column_headers()` through a recording stub.
+- `php tests/minority-badges.php --locales` with the compiled catalogs fed on standard input — exit 0; 571 `PASS:` lines in total, including the inherited suites and, for each of the nine locales, the translated minority, good-health, latex-allergy and actions headings and the translated Details button.
+- `node --check tests/guardian-native-browser.cjs` — exit 0 (syntax only).
+- `git diff --check` — exit 0.
+
+**Unknown / not executed:** the native WordPress/browser check of both service lists at 390px and 1280px (headers, Details button, sort marker, mobile row expansion and horizontal overflow) was not executed for this change; `tests/guardian-native-browser.cjs` was only syntax-checked because executing it requires an isolated loopback WordPress origin and a Playwright/Edge harness invocation. The core toggle-row rendering is therefore unverified here beyond the source-level absence of a `UDC_List_Table::handle_row_actions()` override. Production theme behavior, real Polylang overrides and native-speaker review of the new German, Spanish, French and Italian defaults were also not executed. No version bump, commit, tag, push or deployment was performed. The PHP suites were run sequentially; one concurrent run of guardian, minority-badges and nonce-refresh exited 255 once with the failing assertion message not captured, three later concurrent trials (nine executions) exited 0, the cause is Unknown, and the fixed fixture paths in `tests/forms-review.php` under the `wp_upload_dir()` double are the leading candidate, not proven.
+
+## Administrative list QA follow-up
+
+**Verified, executed:** the six PHP suites `confirmation-removal.php`, `forms.php`, `forms-review.php`, `guardian.php`, `minority-badges.php` and `nonce-refresh.php` passed sequentially with doubles, and `scripts/update-translations.py` validated all nine PO/MO catalogs. The focused PHP suite additionally checks that both filter links remove pagination and retain sort arguments for each service.
+
+**Unknown:** native acceptance. An isolated WordPress/MySQL upgrade-harness attempt stopped at WordPress installation with a generic critical error, before Edge ran; the temporary MySQL database was stopped and removed. The browser harness includes viewport and sort-indicator checks but they have not passed in this run. See [Pending work](backlog.md#admin-list-02--administrative-list-columns-and-default-order).
+
+**User-reported independent acceptance:** isolated WordPress 7.1.2, MySQL 8.4.3 and Edge with synthetic records passed the four earlier list fixes in the normal flow, including all six requested widths; at intermediate widths the Details button requires horizontal table scrolling. The user identified two further issues: forced colors made both sort arrows indistinguishable and the final-page Next control remained active. Source changes now hide the inactive arrow under forced colors and provide integer page totals; `tests/guardian-native-browser.cjs` and `tests/confirmation-removal.php` contain corresponding regression checks. Native execution of those new checks remains open. `tests/upgrade-package.py` now reads the expected schema version from the package entrypoint rather than hardcoding a release.

@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -30,6 +31,12 @@ def main():
     parser.add_argument('--browser', action='store_true', help='Exercise real WordPress settings, media selection and both public forms in Edge')
     args = parser.parse_args()
     package = args.package.resolve(strict=True)
+    with zipfile.ZipFile(package) as archive:
+        entrypoint = archive.read('user-data-collection/user-data-collection.php').decode('utf-8-sig')
+    match = re.search(r"define\(\s*['\"]UDC_DB_VERSION['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*\)", entrypoint)
+    if not match:
+        raise ValueError('Package does not declare UDC_DB_VERSION')
+    expected_db_version = match.group(1)
     workspace = Path(tempfile.mkdtemp(prefix='udc-wordpress-upgrade-')).resolve()
     print('Isolated workspace:', workspace, flush=True)
     with socket.socket() as sock:
@@ -148,7 +155,7 @@ def main():
             $before=json_decode(file_get_contents(__DIR__.'/before.json'),true);
             $table=$wpdb->prefix.'udc_submissions';
             $after=$wpdb->get_row("SELECT * FROM $table",ARRAY_A);
-            ensure(UDC_DB_VERSION === '1.13.1' && get_option('udc_db_version') === UDC_DB_VERSION, 'New plugin and real database schema reach 1.13.1');
+            ensure(UDC_DB_VERSION === $argv[3] && get_option('udc_db_version') === $argv[3], 'New plugin and real database schema reach the packaged version');
             ensure((int)$wpdb->get_var("SELECT COUNT(*) FROM $table") === 1, 'Existing record count is preserved');
             foreach($before['row'] as $key=>$value) {
                 if (in_array($key, ['is_confirmed','address','city','zip','zip_city'], true)) continue;
@@ -193,7 +200,7 @@ def main():
         runner.write_text(php, encoding='utf-8')
         for phase, archive in [('install',old_zip),('replace',package),('verify',package)]:
             print('Phase:', phase, flush=True)
-            output=execute(['php',str(runner),phase,str(archive)],cwd=site)
+            output=execute(['php',str(runner),phase,str(archive),expected_db_version],cwd=site)
             print(output,flush=True)
         print('PASS: real WordPress ZIP replacement and data/settings preservation', flush=True)
         if args.browser:

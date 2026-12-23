@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: User Data Collection 1.14.2\n"
+"Project-Id-Version: User Data Collection 1.15.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:54+0000\n"
+"POT-Creation-Date: 2026-12-23 20:35+0000\n"
 "PO-Revision-Date: 2026-05-06 20:25+0100\n"
 "Last-Translator: Alejandro Quesada\n"
 "Language-Team: \n"
@@ -1277,4 +1277,29 @@ msgstr ""
 
 #: includes/class-udc-shortcode.php includes/class-udc-piercing-form.php
 msgid "Unable to prepare the form for submission. Please try again."
+msgstr ""
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Good Health"
+msgstr ""
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Latex Allergy"
+msgstr ""
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Actions"
+msgstr ""
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Details"
+msgstr ""
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Allergies"
 msgstr ""

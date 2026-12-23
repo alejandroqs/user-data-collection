@@ -28,7 +28,7 @@ foreach ($cases as $case) {
 foreach ([false, true] as $piercing_view) {
     $table = new UDC_List_Table($piercing_view);
     $columns = $table->get_columns();
-    check(count($columns) === 9 && array_key_last($columns) === 'minor' && $columns['minor'] === UDC_Guardian::translate('is_minor'), 'Both service lists end with the translated minority column');
+    check(array_keys($columns) === ['last_name', 'first_name', 'dob', 'phone', 'appointment_time', 'appointment_date', 'created_at', 'health_good', 'health_allergies', 'minor', 'actions'] && array_key_last($columns) === 'actions' && $columns['actions'] === 'Actions' && $columns['minor'] === UDC_Guardian::translate('is_minor'), 'Both service lists have eleven columns, with the minority column before the final Actions column');
     check(!array_key_exists('minor', invoke_private($table, 'get_sortable_columns')), 'Derived minority status is not treated as an SQL sort column');
     foreach ([0, 1, null] as $declared) {
         $record = (object) ['minor_declared' => $declared, 'dob' => '2010-01-01'];
@@ -49,7 +49,12 @@ if (in_array('--locales', $argv ?? [], true)) {
     foreach (json_decode(stream_get_contents(STDIN), true) as $locale => $catalog) {
         $GLOBALS['locale'] = $locale; $GLOBALS['gettext'] = [$locale => $catalog];
         $table = new UDC_List_Table();
-        check($table->get_columns()['minor'] === $catalog['Is a minor'], $locale . ': translated minority heading');
+        $translated_columns = $table->get_columns();
+        check($translated_columns['minor'] === $catalog['Is a minor'], $locale . ': translated minority heading');
+        check($translated_columns['health_good'] === $catalog['Good Health'], $locale . ': translated good health heading');
+        check($translated_columns['health_allergies'] === $catalog['Allergies'], $locale . ': translated latex allergy heading');
+        check($translated_columns['actions'] === $catalog['Actions'] && array_key_last($translated_columns) === 'actions', $locale . ': translated actions heading is final');
+        check(str_contains($table->column_actions((object) ['id' => 7]), '>' . esc_html($catalog['Details']) . '</a>'), $locale . ': translated details button');
         foreach ([0 => 'No', 1 => 'Yes'] as $value => $source) {
             $badge = $table->column_default((object) ['minor_declared' => $value, 'dob' => '1990-01-01'], 'minor');
             check(str_contains($badge, '>' . esc_html($catalog[$source]) . '</span>'), $locale . ': translated ' . $source . ' badge');

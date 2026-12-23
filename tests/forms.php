@@ -121,8 +121,8 @@ foreach ([false, true] as $is_piercing) {
     $table = new UDC_List_Table($is_piercing); $_GET = []; $_REQUEST = ['appt_filter' => 'upcoming'];
     $table->prepare_items();
     check(str_contains(end($wpdb->queries), $is_piercing ? "form_type = 'piercing'" : "form_type IN ('legacy', 'tattoo')"), 'List SQL isolates the selected service');
-    $link = invoke_private($table, 'handle_row_actions', (object) synthetic_row(), 'id', 'id');
-    check(str_contains($link, $is_piercing ? 'udc-piercings' : 'udc-submissions'), 'Detail links retain the correct service section');
+    $link = $table->column_actions((object) synthetic_row());
+    check(str_contains($link, $is_piercing ? 'udc-piercings' : 'udc-submissions') && str_contains($link, 'class="button button-small"') && str_contains($link, '>Details</a>'), 'Details button retains the correct service section');
 }
 $wpdb->columns = ['id']; $GLOBALS['options']['udc_db_version'] = '1.6.0';
 UDC_Activator::activate();

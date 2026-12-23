@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: User Data Collection 1.14.2\n"
+"Project-Id-Version: User Data Collection 1.15.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 13:54+0000\n"
-"PO-Revision-Date: 2026-12-13 13:54+0000\n"
+"POT-Creation-Date: 2026-12-23 20:35+0000\n"
+"PO-Revision-Date: 2026-12-23 20:35+0000\n"
 "Last-Translator: Alejandro Quesada\n"
 "Language-Team: Italian\n"
 "Language: it_CH\n"
@@ -1272,3 +1272,28 @@ msgstr "Le email diagnostiche sono attive, ma l’indirizzo di destinazione effe
 #: includes/class-udc-shortcode.php includes/class-udc-piercing-form.php
 msgid "Unable to prepare the form for submission. Please try again."
 msgstr "Non è stato possibile preparare il modulo per l’invio. Riprova."
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Good Health"
+msgstr "Buona salute"
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Latex Allergy"
+msgstr "Allerg. lattice"
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Actions"
+msgstr "Azioni"
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Details"
+msgstr "Dettagli"
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-admin.php includes/class-udc-piercing-form.php
+msgid "Allergies"
+msgstr "Allergie"

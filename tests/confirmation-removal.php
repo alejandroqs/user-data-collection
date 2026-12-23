@@ -42,11 +42,12 @@ function __($value, $domain = '') { return $GLOBALS['gettext'][$GLOBALS['locale'
 function esc_html($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($value) { return esc_html($value); }
 function esc_url($value) { return esc_html($value); }
-function esc_html__($value, $domain = '') { return esc_html($value); }
+function esc_html__($value, $domain = '') { return esc_html(__($value, $domain)); }
 function esc_html_e($value, $domain = '') { echo esc_html($value); }
 function admin_url($path) { return 'https://example.test/wp-admin/' . $path; }
 function add_query_arg($args, $value = '', $url = '') {
     if (is_array($args)) { $url = $value; } else { $args = [$args => $value]; }
+    if ($url === '') { $url = $_SERVER['REQUEST_URI'] ?? ''; }
     $fragment = ''; $parts = explode('#', $url, 2);
     if (isset($parts[1])) { $fragment = '#' . $parts[1]; }
     $parts = explode('?', $parts[0], 2); $query = [];
@@ -97,6 +98,7 @@ class WP_List_Table {
     public function get_pagenum() { return 2; }
     protected function set_pagination_args($args) { $this->_pagination_args = $args; }
     protected function row_actions($actions) { return implode(' ', $actions); }
+    public function print_column_headers($with_id = true) { $GLOBALS['printed_column_headers'] = ['with_id' => $with_id, 'get' => $_GET]; }
 }
 class SyntheticDatabase {
     public $prefix = 'synthetic_';
@@ -130,7 +132,7 @@ class SyntheticDatabase {
         return $sql;
     }
     public function get_results($sql, $format = null) { $this->queries[] = $sql; return []; }
-    public function get_var($sql) { return str_contains($sql, 'ENGINE') ? 'InnoDB' : 0; }
+    public function get_var($sql) { return str_contains($sql, 'ENGINE') ? 'InnoDB' : ($GLOBALS['synthetic_count'] ?? 0); }
     public function insert($table, $data, $formats) {
         $this->insert_attempts++;
         if (!empty($GLOBALS['throw_insert'])) { throw new RuntimeException('synthetic-sensitive-insert-exception'); }
@@ -208,19 +210,107 @@ $_GET = ['orderby' => 'is_confirmed'];
 $_REQUEST = ['appt_filter' => 'upcoming'];
 $table->prepare_items();
 $columns = $table->get_columns();
-check(count($columns) === 9 && !isset($columns['is_confirmed']) && !isset($columns['action']), 'List contains nine data columns including minority without empty action/status columns');
+foreach ([0 => 0, 2 => 1, 20 => 1, 22 => 2] as $count => $expected_pages) {
+    $GLOBALS['synthetic_count'] = $count;
+    foreach ([false, true] as $piercing_pagination) {
+        foreach (['upcoming', 'past'] as $pagination_filter) {
+            $_REQUEST = ['appt_filter' => $pagination_filter];
+            $pagination_table = new UDC_List_Table($piercing_pagination);
+            $pagination_table->prepare_items();
+            $pagination = (new ReflectionProperty(WP_List_Table::class, '_pagination_args'))->getValue($pagination_table);
+            check($pagination['total_pages'] === $expected_pages, 'Pagination total is an integer for each count, filter and service');
+        }
+    }
+}
+unset($GLOBALS['synthetic_count']);
+$_REQUEST = ['appt_filter' => 'upcoming'];
+$table->prepare_items();
+check(array_keys($columns) === ['last_name', 'first_name', 'dob', 'phone', 'appointment_time', 'appointment_date', 'created_at', 'health_good', 'health_allergies', 'minor', 'actions'], 'List contains eleven columns in the approved order');
+check(!isset($columns['id']), 'Hidden ID column is not displayed');
+check(array_key_last($columns) === 'actions' && $columns['actions'] === 'Actions', 'Final column is Actions');
+check($columns['health_good'] === 'Good Health' && $columns['health_allergies'] === 'Allergies', 'Health columns use the short translated headings before the minority column');
+foreach ([false, true] as $piercing_view) {
+    $view_table = new UDC_List_Table($piercing_view);
+    foreach (['upcoming', 'past'] as $active_view) {
+        $_REQUEST = ['appt_filter' => $active_view];
+        $_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?page=' . ($piercing_view ? 'udc-piercings' : 'udc-submissions') . '&appt_filter=' . $active_view . '&paged=2&orderby=last_name&order=asc';
+        $views = invoke_private($view_table, 'get_views');
+        foreach (['upcoming', 'past'] as $destination) {
+            check(!str_contains($views[$destination], 'paged=') && str_contains($views[$destination], 'orderby=last_name') && str_contains($views[$destination], 'order=asc') && str_contains($views[$destination], 'appt_filter=' . $destination), 'View links reset pagination and retain sort for ' . $destination);
+        }
+    }
+}
+unset($_SERVER['REQUEST_URI']);
+$_REQUEST = ['appt_filter' => 'upcoming'];
+$sortable_columns = invoke_private($table, 'get_sortable_columns');
+check(array_keys($sortable_columns) === ['last_name', 'first_name', 'dob', 'appointment_date', 'created_at'], 'Only the approved columns are sortable and ID is not sortable');
 $query = end($wpdb->queries);
-check(str_contains($query, 'ORDER BY appointment_date ASC LIMIT 20 OFFSET 20'), 'Old status sort URL falls back while retaining pagination');
+check(str_contains($query, 'ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 20'), 'Old status sort URL falls back to submission date descending while retaining pagination');
 $headers = (new ReflectionProperty(WP_List_Table::class, '_column_headers'))->getValue($table);
-check($headers[3] === 'id', 'Responsive primary column uses the first ID column and retains the detail action');
+check($headers[3] === 'last_name', 'Responsive primary column is last name');
 check(array_key_first($columns) === $headers[3], 'Primary column comes first so mobile CSS hides every secondary column');
-check(invoke_private($table, 'handle_row_actions', (object) $current, 'last_name', 'id') === '', 'Secondary columns do not emit detail actions or extra expansion controls');
-check(str_contains(invoke_private($table, 'handle_row_actions', (object) $current, 'id', 'id'), 'action=view') && str_contains(invoke_private($table, 'handle_row_actions', (object) $current, 'id', 'id'), 'View Details'), 'Detail link remains available');
+check(!method_exists($table, 'handle_row_actions') || (new ReflectionMethod($table, 'handle_row_actions'))->getDeclaringClass()->getName() === 'WP_List_Table', 'UDC_List_Table does not declare handle_row_actions so the core toggle applies');
+$details = $table->column_actions((object) $current);
+check(substr_count($details, '<a ') === 1 && str_contains($details, 'class="button button-small"') && str_contains($details, 'action=view') && str_contains($details, 'id=7') && str_contains($details, '>Details</a>') && !str_contains($details, 'View Details'), 'Single Details button links to the tattoo detail view');
+foreach ([1 => 'Yes', 0 => 'No', 2 => 'Not sure / discuss in person'] as $health_value => $health_expected) {
+    foreach (['health_good', 'health_allergies'] as $health_column) {
+        check($table->column_default((object) [$health_column => $health_value], $health_column) === $health_expected, $health_column . ' renders ' . $health_expected . ' for stored answer ' . $health_value);
+    }
+}
+$_GET = ['orderby' => 'id', 'order' => 'asc'];
+$_REQUEST = ['appt_filter' => 'upcoming'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY created_at DESC, id DESC'), 'order-by-id URL falls back to submission date descending and ignores the requested direction');
+$_GET = ['orderby' => 'last_name'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Requested last-name sort defaults to ascending with an ascending ID tie-break');
+$_GET = ['orderby' => 'last_name', 'order' => 'desc'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, id DESC'), 'Requested descending last-name sort uses a descending ID tie-break');
+$_GET = ['orderby' => 'last_name', 'order' => 'DESC'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, id DESC'), 'Uppercase DESC order is lowercased and uses a descending ID tie-break');
+$_GET = ['orderby' => 'last_name', 'order' => 'Desc'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, id DESC'), 'Mixed-case Desc order is lowercased and uses a descending ID tie-break');
+$_GET = ['orderby' => 'last_name', 'order' => 'asc'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Lowercase asc order uses an ascending ID tie-break');
+$_GET = ['orderby' => 'last_name', 'order' => 'ASC'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Uppercase ASC order is not desc and uses an ascending ID tie-break');
+$_GET = ['orderby' => 'last_name', 'order' => ['desc']];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Array-valued order is not desc and uses an ascending ID tie-break');
+$_GET = ['orderby' => ['last_name'], 'order' => 'asc'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY created_at DESC, id DESC'), 'Array-valued orderby falls back to submission date descending with a descending ID tie-break');
+$_GET = [];
+$_REQUEST = ['appt_filter' => 'upcoming'];
+$table->prepare_items();
+check(str_contains(end($wpdb->queries), 'ORDER BY created_at DESC, id DESC'), 'Upcoming view defaults to submission date descending with an ID tie-break');
 $_GET = [];
 $_REQUEST = ['appt_filter' => 'past'];
 $table->prepare_items();
 $query = end($wpdb->queries);
-check(str_contains($query, "appointment_date <") && str_contains($query, 'ORDER BY created_at DESC'), 'Past appointment filter and ordering remain available');
+check(str_contains($query, "appointment_date <") && str_contains($query, 'ORDER BY created_at DESC, id DESC'), 'Past appointment filter defaults to submission date descending with an ID tie-break');
+$_GET = [];
+$table->print_column_headers();
+check($GLOBALS['printed_column_headers']['get'] === ['orderby' => 'created_at', 'order' => 'desc'], 'Header rendering presents the effective default sort to core');
+check($_GET === [], 'Header rendering restores absent orderby and order parameters');
+$_GET = ['orderby' => 'last_name', 'order' => 'asc'];
+$table->print_column_headers(false);
+check($GLOBALS['printed_column_headers'] === ['with_id' => false, 'get' => ['orderby' => 'created_at', 'order' => 'desc']], 'Header rendering forwards the with-id flag and presents the effective sort');
+check($_GET === ['orderby' => 'last_name', 'order' => 'asc'], 'Header rendering restores previous orderby and order values');
+$_GET = ['orderby' => 'last_name'];
+$_REQUEST = ['appt_filter' => 'upcoming'];
+$table->prepare_items();
+$_GET = ['orderby' => 'created_at', 'order' => 'desc'];
+$table->print_column_headers();
+check($GLOBALS['printed_column_headers']['get'] === ['orderby' => 'last_name', 'order' => 'asc'], 'Header rendering presents an explicit effective sort instead of the raw URL values');
+check($_GET === ['orderby' => 'created_at', 'order' => 'desc'], 'Header rendering restores the raw URL values after an explicit sort');
+$_GET = [];
+$_REQUEST = ['appt_filter' => 'upcoming'];
 
 $admin = new UDC_Admin();
 ob_start();
