@@ -12,9 +12,13 @@
 
 ## Current version metadata
 
-The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.1`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.1`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
+The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.2`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.2`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
 
 The local tags include `v1.5.0`, earlier `v1.x` tags, and the historical unprefixed tags `1.4.2`, `1.4.1`, and `1.4.0`. The `vX.Y.Z` convention matches the workflow's `v*` trigger; the historical unprefixed tags do not. This document does not claim whether a remote release was created for any tag.
+
+## Release 1.15.2
+
+**Verified from source:** list badges are centered in desktop cells and use flex alignment for their text. The Details button has a 5px corner radius. The database table is unchanged.
 
 ## Release 1.15.1
 
