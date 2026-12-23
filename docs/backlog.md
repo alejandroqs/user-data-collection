@@ -167,3 +167,5 @@ Move completed items to a Closed items section with the completion date, change 
 **Verified, visual follow-up:** the health badges show localized Yes, No and Not sure; uncertainty uses a yellow badge. The Details link uses the primary WordPress button style. In isolated WordPress 7.1.2 and Edge with synthetic Spanish records, both lists passed badge, header and button checks at 390, 783, 960 and 1280px. At 1280px the birth-date cells measured 124px and the form had no horizontal scrolling. The table still scrolls internally at 783 and 960px. The six PHP suites and validation of the nine PO/MO catalogs passed.
 
 **Open visual acceptance:** verify the centered list badges and slightly rounded Details button at desktop and mobile widths in both services. Source and PHP lint do not establish browser rendering.
+
+**Open visual acceptance:** verify the compact full-text health badges in both service detail views on desktop and mobile.
