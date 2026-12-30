@@ -154,7 +154,7 @@ The document snapshot includes the four texts under document, alongside title/in
 
 `UDC_List_Table::column_actions()` renders exactly one link styled as a small, primary WordPress button with the translated `Details` label, targeting the service detail view (`udc-piercings` or `udc-submissions`) with the row ID. `UDC_List_Table` does not override `handle_row_actions()`, so primary-column toggle rendering is left to `WP_List_Table`. In `UDC_List_Table::column_default()`, the `health_good` and `health_allergies` columns render translated Yes, No and Not sure badges. Good health and no allergies are green; a No answer to good health and a Yes answer to known allergies are red; uncertainty is yellow with dark text. The badges share the shape of the minority badge. At desktop widths, the birth-date header can wrap beside its sort indicator while the date value stays on one line. The table scrolls within the form when its columns need additional space. Counts, page size, the detail page and the schema are unchanged; filter links reset pagination as described below.
 
-**Verified from source:** `UDC_Admin::enqueue_styles()` centers health and minority badges within their desktop table cells, uses flex alignment within list badges, and applies a 5px radius to the Details button. The desktop cell alignment does not apply to the mobile expanded-row layout.
+**Verified from source:** `UDC_Admin::enqueue_styles()` centers health and minority badges within their desktop table cells and aligns their headings to the same center, uses flex alignment within list badges, and applies a 5px radius to the Details button. The desktop cell alignment does not apply to the mobile expanded-row layout.
 
 ## Shared public-form styling
 
