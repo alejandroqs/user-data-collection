@@ -31,11 +31,9 @@ class UDC_List_Table extends WP_List_Table
     public function get_columns()
     {
         return [
-            'last_name' => __('Last Name', 'user-data-collection'),
-            'first_name' => __('First Name', 'user-data-collection'),
+            'full_name' => __('Full name', 'user-data-collection'),
             'dob' => __('Date of Birth', 'user-data-collection'),
             'phone' => __('Phone', 'user-data-collection'),
-            'appointment_time' => __('Appt Time', 'user-data-collection'),
             'appointment_date' => __('Appt Date', 'user-data-collection'),
             'created_at' => __('Sub. Date', 'user-data-collection'),
             'health_good' => __('Good Health', 'user-data-collection'),
@@ -48,8 +46,7 @@ class UDC_List_Table extends WP_List_Table
     protected function get_sortable_columns()
     {
         return [
-            'last_name' => ['last_name', false],
-            'first_name' => ['first_name', false],
+            'full_name' => ['last_name', false],
             'dob' => ['dob', false],
             'appointment_date' => ['appointment_date', false],
             'created_at' => ['created_at', false]
@@ -92,7 +89,7 @@ class UDC_List_Table extends WP_List_Table
         $hidden = [];
         $sortable = $this->get_sortable_columns();
 
-        $this->_column_headers = [$columns, $hidden, $sortable, 'last_name'];
+        $this->_column_headers = [$columns, $hidden, $sortable, 'full_name'];
 
         $filter = isset($_REQUEST['appt_filter']) ? sanitize_text_field(wp_unslash($_REQUEST['appt_filter'])) : 'upcoming';
         $today = current_time('Y-m-d');
@@ -106,7 +103,16 @@ class UDC_List_Table extends WP_List_Table
         }
 
         $requested = isset($_GET['orderby']) && is_string($_GET['orderby']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : '';
-        if (isset($sortable[$requested])) {
+        $sort_map = [
+            'last_name' => ['last_name', 'first_name', 'id'],
+            'appointment_date' => ['appointment_date', 'appointment_time', 'id'],
+            'dob' => ['dob', 'id'],
+            'created_at' => ['created_at', 'id'],
+        ];
+        if ('first_name' === $requested) {
+            $requested = 'last_name';
+        }
+        if (isset($sort_map[$requested])) {
             $orderby = $requested;
             $requested_order = isset($_GET['order']) && is_string($_GET['order']) ? strtolower(sanitize_text_field(wp_unslash($_GET['order']))) : '';
             $order = $requested_order === 'desc' ? 'DESC' : 'ASC';
@@ -123,7 +129,7 @@ class UDC_List_Table extends WP_List_Table
         $total_items = $wpdb->get_var("SELECT COUNT(id) FROM $table_name $where");
 
         $sql = "SELECT * FROM $table_name $where";
-        $sql .= " ORDER BY " . esc_sql($orderby) . " " . esc_sql($order) . ", id " . esc_sql($order);
+        $sql .= " ORDER BY " . implode(", ", array_map(static function ($field) use ($order) { return $field . " " . $order; }, $sort_map[$orderby]));
         $sql .= " LIMIT %d OFFSET %d";
 
         $this->items = $wpdb->get_results($wpdb->prepare($sql, $per_page, $offset));
@@ -138,6 +144,12 @@ class UDC_List_Table extends WP_List_Table
     public function column_default($item, $column_name)
     {
         switch ($column_name) {
+            case 'full_name':
+                $parts = array_filter([(string) ($item->first_name ?? ''), (string) ($item->last_name ?? '')], static function ($value) { return '' !== $value; });
+                return esc_html(implode(' ', $parts));
+            case 'appointment_date':
+                $parts = array_filter([(string) ($item->appointment_date ?? ''), (string) ($item->appointment_time ?? '')], static function ($value) { return '' !== $value; });
+                return esc_html(implode(' ', $parts));
             case 'minor':
                 return UDC_Guardian::badge($item);
             case 'health_good':

@@ -105,7 +105,8 @@
       "Actions": "Actions",
       "Details": "Details",
       "Allergies": "Allergies",
-      "Not sure": "Not sure"
+      "Not sure": "Not sure",
+      "Full name": "Full name"
     },
     "download": {
       "invalid_request": "Invalid document request.",
@@ -268,7 +269,8 @@
       "Actions": "Acciones",
       "Details": "Detalles",
       "Allergies": "Alergias",
-      "Not sure": "No sé"
+      "Not sure": "No sé",
+      "Full name": "Nombre completo"
     },
     "download": {
       "invalid_request": "Solicitud de documento no válida.",
@@ -431,7 +433,8 @@
       "Actions": "Aktionen",
       "Details": "Details",
       "Allergies": "Allergien",
-      "Not sure": "Nicht sicher"
+      "Not sure": "Nicht sicher",
+      "Full name": "Vollständiger Name"
     },
     "download": {
       "invalid_request": "Ungültige Dokumentanfrage.",
@@ -594,7 +597,8 @@
       "Actions": "Azioni",
       "Details": "Dettagli",
       "Allergies": "Allergie",
-      "Not sure": "Non so"
+      "Not sure": "Non so",
+      "Full name": "Nome completo"
     },
     "download": {
       "invalid_request": "Richiesta di documento non valida.",
@@ -705,7 +709,8 @@
       "Actions": "Actions",
       "Details": "Détails",
       "Allergies": "Allergies",
-      "Not sure": "Je ne sais pas"
+      "Not sure": "Je ne sais pas",
+      "Full name": "Nom complet"
     },
     "download": {
       "invalid_request": "Demande de document non valide.",

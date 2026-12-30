@@ -225,7 +225,7 @@ foreach ([0 => 0, 2 => 1, 20 => 1, 22 => 2] as $count => $expected_pages) {
 unset($GLOBALS['synthetic_count']);
 $_REQUEST = ['appt_filter' => 'upcoming'];
 $table->prepare_items();
-check(array_keys($columns) === ['last_name', 'first_name', 'dob', 'phone', 'appointment_time', 'appointment_date', 'created_at', 'health_good', 'health_allergies', 'minor', 'actions'], 'List contains eleven columns in the approved order');
+check(array_keys($columns) === ['full_name', 'dob', 'phone', 'appointment_date', 'created_at', 'health_good', 'health_allergies', 'minor', 'actions'], 'List contains nine columns in the approved order');
 check(!isset($columns['id']), 'Hidden ID column is not displayed');
 check(array_key_last($columns) === 'actions' && $columns['actions'] === 'Actions', 'Final column is Actions');
 check($columns['health_good'] === 'Good Health' && $columns['health_allergies'] === 'Allergies', 'Health columns use the short translated headings before the minority column');
@@ -243,13 +243,39 @@ foreach ([false, true] as $piercing_view) {
 unset($_SERVER['REQUEST_URI']);
 $_REQUEST = ['appt_filter' => 'upcoming'];
 $sortable_columns = invoke_private($table, 'get_sortable_columns');
-check(array_keys($sortable_columns) === ['last_name', 'first_name', 'dob', 'appointment_date', 'created_at'], 'Only the approved columns are sortable and ID is not sortable');
+check(array_keys($sortable_columns) === ['full_name', 'dob', 'appointment_date', 'created_at'], 'Only the approved columns are sortable and ID is not sortable');
 $query = end($wpdb->queries);
 check(str_contains($query, 'ORDER BY created_at DESC, id DESC LIMIT 20 OFFSET 20'), 'Old status sort URL falls back to submission date descending while retaining pagination');
 $headers = (new ReflectionProperty(WP_List_Table::class, '_column_headers'))->getValue($table);
-check($headers[3] === 'last_name', 'Responsive primary column is last name');
+check($headers[3] === 'full_name', 'Responsive primary column is full name');
 check(array_key_first($columns) === $headers[3], 'Primary column comes first so mobile CSS hides every secondary column');
 check(!method_exists($table, 'handle_row_actions') || (new ReflectionMethod($table, 'handle_row_actions'))->getDeclaringClass()->getName() === 'WP_List_Table', 'UDC_List_Table does not declare handle_row_actions so the core toggle applies');
+foreach ([
+    [['first_name' => 'Jane', 'last_name' => 'Doe'], 'full_name', 'Jane Doe'],
+    [['first_name' => 'Jane'], 'full_name', 'Jane'],
+    [['last_name' => 'Doe'], 'full_name', 'Doe'],
+    [[], 'full_name', ''],
+    [['first_name' => '<Jane>', 'last_name' => '& Doe'], 'full_name', '&lt;Jane&gt; &amp; Doe'],
+    [['appointment_date' => '2026-11-01', 'appointment_time' => '00:00:00'], 'appointment_date', '2026-11-01 00:00:00'],
+    [['appointment_date' => '2026-11-01'], 'appointment_date', '2026-11-01'],
+    [['appointment_time' => '00:00:00'], 'appointment_date', '00:00:00'],
+    [[], 'appointment_date', ''],
+] as [$values, $column, $expected]) {
+    check($table->column_default((object) $values, $column) === $expected, 'Combined column preserves and escapes available values');
+}
+foreach (['asc' => 'ASC', 'desc' => 'DESC'] as $input => $direction) {
+    foreach (['first_name' => 'last_name ' . $direction . ', first_name ' . $direction, 'appointment_date' => 'appointment_date ' . $direction . ', appointment_time ' . $direction] as $requested => $fields) {
+        $_GET = ['orderby' => $requested, 'order' => $input];
+        $table->prepare_items();
+        check(str_contains(end($wpdb->queries), 'ORDER BY ' . $fields . ', id ' . $direction), 'Composite sort and alias use consistent direction');
+        if ('first_name' === $requested) {
+            $table->print_column_headers();
+            check($GLOBALS['printed_column_headers']['get']['orderby'] === 'last_name' && $_GET['orderby'] === 'first_name', 'Alias uses the full-name indicator and restores request');
+        }
+    }
+}
+$_GET = ['orderby' => 'status'];
+$table->prepare_items();
 $details = $table->column_actions((object) $current);
 check(substr_count($details, '<a ') === 1 && str_contains($details, 'class="button button-primary button-small"') && str_contains($details, 'action=view') && str_contains($details, 'id=7') && str_contains($details, '>Details</a>') && !str_contains($details, 'View Details'), 'Single Details button links to the tattoo detail view');
 foreach ([1 => 'Yes', 0 => 'No', 2 => 'Not sure'] as $health_value => $health_expected) {
@@ -265,25 +291,25 @@ $table->prepare_items();
 check(str_contains(end($wpdb->queries), 'ORDER BY created_at DESC, id DESC'), 'order-by-id URL falls back to submission date descending and ignores the requested direction');
 $_GET = ['orderby' => 'last_name'];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Requested last-name sort defaults to ascending with an ascending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, first_name ASC, id ASC'), 'Requested last-name sort defaults to ascending with an ascending ID tie-break');
 $_GET = ['orderby' => 'last_name', 'order' => 'desc'];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, id DESC'), 'Requested descending last-name sort uses a descending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, first_name DESC, id DESC'), 'Requested descending last-name sort uses a descending ID tie-break');
 $_GET = ['orderby' => 'last_name', 'order' => 'DESC'];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, id DESC'), 'Uppercase DESC order is lowercased and uses a descending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, first_name DESC, id DESC'), 'Uppercase DESC order is lowercased and uses a descending ID tie-break');
 $_GET = ['orderby' => 'last_name', 'order' => 'Desc'];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, id DESC'), 'Mixed-case Desc order is lowercased and uses a descending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name DESC, first_name DESC, id DESC'), 'Mixed-case Desc order is lowercased and uses a descending ID tie-break');
 $_GET = ['orderby' => 'last_name', 'order' => 'asc'];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Lowercase asc order uses an ascending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, first_name ASC, id ASC'), 'Lowercase asc order uses an ascending ID tie-break');
 $_GET = ['orderby' => 'last_name', 'order' => 'ASC'];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Uppercase ASC order is not desc and uses an ascending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, first_name ASC, id ASC'), 'Uppercase ASC order is not desc and uses an ascending ID tie-break');
 $_GET = ['orderby' => 'last_name', 'order' => ['desc']];
 $table->prepare_items();
-check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, id ASC'), 'Array-valued order is not desc and uses an ascending ID tie-break');
+check(str_contains(end($wpdb->queries), 'ORDER BY last_name ASC, first_name ASC, id ASC'), 'Array-valued order is not desc and uses an ascending ID tie-break');
 $_GET = ['orderby' => ['last_name'], 'order' => 'asc'];
 $table->prepare_items();
 check(str_contains(end($wpdb->queries), 'ORDER BY created_at DESC, id DESC'), 'Array-valued orderby falls back to submission date descending with a descending ID tie-break');

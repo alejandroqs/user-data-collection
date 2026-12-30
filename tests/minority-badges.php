@@ -28,7 +28,7 @@ foreach ($cases as $case) {
 foreach ([false, true] as $piercing_view) {
     $table = new UDC_List_Table($piercing_view);
     $columns = $table->get_columns();
-    check(array_keys($columns) === ['last_name', 'first_name', 'dob', 'phone', 'appointment_time', 'appointment_date', 'created_at', 'health_good', 'health_allergies', 'minor', 'actions'] && array_key_last($columns) === 'actions' && $columns['actions'] === 'Actions' && $columns['minor'] === UDC_Guardian::translate('is_minor'), 'Both service lists have eleven columns, with the minority column before the final Actions column');
+    check(array_keys($columns) === ['full_name', 'dob', 'phone', 'appointment_date', 'created_at', 'health_good', 'health_allergies', 'minor', 'actions'] && array_key_last($columns) === 'actions' && $columns['actions'] === 'Actions' && $columns['minor'] === UDC_Guardian::translate('is_minor'), 'Both service lists have nine columns, with the minority column before the final Actions column');
     check(!array_key_exists('minor', invoke_private($table, 'get_sortable_columns')), 'Derived minority status is not treated as an SQL sort column');
     foreach ([0, 1, null] as $declared) {
         $record = (object) ['minor_declared' => $declared, 'dob' => '2010-01-01'];
@@ -50,6 +50,7 @@ if (in_array('--locales', $argv ?? [], true)) {
         $GLOBALS['locale'] = $locale; $GLOBALS['gettext'] = [$locale => $catalog];
         $table = new UDC_List_Table();
         $translated_columns = $table->get_columns();
+        check($translated_columns['full_name'] === $catalog['Full name'], $locale . ': translated full name heading');
         check($translated_columns['minor'] === $catalog['Is a minor'], $locale . ': translated minority heading');
         check($translated_columns['health_good'] === $catalog['Good Health'], $locale . ': translated good health heading');
         check($translated_columns['health_allergies'] === $catalog['Allergies'], $locale . ': translated latex allergy heading');

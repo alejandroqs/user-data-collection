@@ -20,7 +20,7 @@ const os = require('node:os');
         if (await libraryTab.count()) await libraryTab.click();
         await admin.locator('.media-modal .attachment').first().click();
         await admin.locator('.media-modal .media-button-select').click();
-        await Promise.all([admin.waitForNavigation(),admin.locator('#submit').click()]);
+        await Promise.all([admin.waitForNavigation(),admin.locator('form').filter({has:admin.locator('[name=udc_guardian_document_fr]')}).locator('#submit').click()]);
         if (!(await admin.locator('[name=udc_guardian_document_fr]').inputValue()).match(/^[1-9]\d*$/)) throw new Error('Native media selection did not persist');
         await admin.screenshot({path:path.join(os.tmpdir(),'udc-general-native.png'),fullPage:true});
         console.log('PASS: Real WordPress General settings, media modal and Settings API save');
@@ -93,10 +93,24 @@ const os = require('node:os');
         }
         if (errors.length) throw new Error(errors.join('\n'));
         for(const slug of ['udc-submissions','udc-piercings']) {
-            await admin.goto(origin+'/wp-admin/admin.php?page='+slug);
+            for (const filter of ['upcoming', 'past']) {
+                await admin.goto(origin+'/wp-admin/admin.php?page='+slug+'&appt_filter='+filter);
+                if (!(await admin.locator('#udc-filter thead th.column-created_at').evaluate(el=>el.classList.contains('sorted')&&el.classList.contains('desc')))) throw new Error('Default sort marker missing in '+filter);
+            }
+            await admin.goto(origin+'/wp-admin/admin.php?page='+slug+'&appt_filter=past');
             const headers=admin.locator('#udc-filter thead th');
-            if(await headers.count()!==11 || (await headers.last().innerText()).trim()!=='Actions' || (await headers.nth(7).innerText()).trim()!=='Good Health' || (await headers.nth(8).innerText()).trim()!=='Allergies' || (await headers.nth(9).innerText()).trim()!=='Is a minor') throw new Error('Native table does not have the approved eleven-column order');
+            if(await headers.count()!==9 || (await headers.first().locator('a > span').first().innerText()).trim()!=='Full name' || (await headers.nth(3).locator('a > span').first().innerText()).trim()!=='Appt Date' || (await headers.last().innerText()).trim()!=='Actions' || (await headers.nth(5).innerText()).trim()!=='Good Health' || (await headers.nth(6).innerText()).trim()!=='Allergies' || (await headers.nth(7).innerText()).trim()!=='Is a minor') throw new Error('Native table does not have the approved nine-column order');
             if(!(await admin.locator('#udc-filter thead th.column-created_at').evaluate(el=>el.classList.contains('sorted')&&el.classList.contains('desc')))) throw new Error('Native table default submission-date sort lacks the descending marker');
+            for (const [requested, column] of [['last_name','full_name'], ['first_name','full_name'], ['appointment_date','appointment_date']]) {
+                for (const direction of ['asc', 'desc']) {
+                    await admin.goto(origin+'/wp-admin/admin.php?page='+slug+'&appt_filter=past&orderby='+requested+'&order='+direction);
+                    const heading=admin.locator('#udc-filter thead th.column-'+column);
+                    if (await heading.getAttribute('aria-sort') !== (direction==='asc'?'ascending':'descending')) throw new Error('Composite sort marker mismatch: '+requested);
+                    await Promise.all([admin.waitForNavigation(),heading.locator('a').click()]);
+                    const params=new URL(admin.url()).searchParams;
+                    if (params.get('orderby') !== (requested==='first_name'?'last_name':requested) || params.get('order') !== (direction==='asc'?'desc':'asc')) throw new Error('Composite sort click mismatch: '+requested);
+                }
+            }
             for(const direction of ['asc','desc']) {
                 await admin.goto(origin+'/wp-admin/admin.php?page='+slug+'&orderby=created_at&order='+direction);
                 const heading=admin.locator('#udc-filter thead th.column-created_at');
@@ -123,12 +137,16 @@ const os = require('node:os');
                 }
             }
             await admin.emulateMedia({forcedColors:'none'});
-            await admin.goto(origin+'/wp-admin/admin.php?page='+slug);
+            await admin.goto(origin+'/wp-admin/admin.php?page='+slug+'&appt_filter=past');
             const row=admin.locator('#the-list tr').filter({has:admin.locator('.udc-minority-yes')}).first();
+            if ((await row.locator('.column-full_name').innerText()).trim() !== 'Browser Synthetic') throw new Error('Combined full name is incorrect');
+            if (!(await row.locator('.column-appointment_date').innerText()).includes('2026-11-01 12:30:00')) throw new Error('Combined appointment date and time are incorrect');
             if(await row.locator('.udc-minority-yes').innerText()!=='Yes') throw new Error('Saved native minor lacks a Yes badge');
             for(const width of [390,782,783,840,960,1280]) {
                 await admin.setViewportSize({width,height:900});
+                if(width<783 && !(await row.locator('.column-full_name').isVisible())) throw new Error('Full name must be visible before expansion');
                 if(width<783 && !(await row.evaluate(el=>el.classList.contains('is-expanded')))) await row.locator('.toggle-row').click();
+                if(width<783 && !(await row.locator('.column-appointment_date').isVisible())) throw new Error('Appointment must be visible after expansion');
                 if(width<783 && await row.locator('.toggle-row').count()!==1) throw new Error('Expected one mobile toggle');
                 if(width>=783) {
                     const overlap=await row.evaluate(el=>Array.from(el.querySelectorAll('td,th')).some(cell=>cell.scrollWidth>cell.clientWidth+1));
@@ -148,7 +166,7 @@ const os = require('node:os');
             const dob=admin.locator('tr').filter({has:admin.getByRole('cell',{name:'2010-01-01',exact:true})});
             const minorityRow=dob.locator('xpath=following-sibling::tr[1]');
             if(!(await minorityRow.innerText()).includes('Is a minor:') || !(await minorityRow.locator('.udc-minority-yes').count())) throw new Error('Native detail minority badge is not below date of birth');
-            console.log('PASS: Native '+slug+' eleven columns, Details button, sort marker, red/green badges, mobile row expansion and detail placement');
+            console.log('PASS: Native '+slug+' nine columns, Details button, sort marker, red/green badges, mobile row expansion and detail placement');
         }
         await context.close();
     } finally { await browser.close(); }

@@ -12,9 +12,13 @@
 
 ## Current version metadata
 
-The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.3`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.3`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
+The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.4`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.4`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
 
 The local tags include `v1.5.0`, earlier `v1.x` tags, and the historical unprefixed tags `1.4.2`, `1.4.1`, and `1.4.0`. The `vX.Y.Z` convention matches the workflow's `v*` trigger; the historical unprefixed tags do not. This document does not claim whether a remote release was created for any tag.
+
+## Release 1.15.4
+
+**Verified from source.** Both administrative indexes display nine columns. Full name combines first and last names, and the existing appointment-date column displays date and time together. The synchronized version marker advances while the table structure stays the same. See [validation](development-and-quality.md#combined-administrative-list-columns).
 
 ## Release 1.15.3
 
