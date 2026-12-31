@@ -17,7 +17,7 @@ class UDC_Admin
     {
         $page = isset($_GET['page']) && is_string($_GET['page']) ? wp_unslash($_GET['page']) : '';
         if (!current_user_can('manage_options') || !in_array($page, ['udc-submissions', 'udc-piercings'], true)) { return; }
-        wp_register_style('udc-admin', false, [], '1.15.5');
+        wp_register_style('udc-admin', false, [], '1.15.6');
         wp_enqueue_style('udc-admin');
         wp_add_inline_style('udc-admin', '@media(min-width:783px){#udc-filter{overflow-x:auto}#udc-filter .wp-list-table{min-width:900px;table-layout:auto}#udc-filter .column-dob{width:8em}#udc-filter td.column-dob{white-space:nowrap}#udc-filter th.column-dob a{display:flex;align-items:center;gap:4px}#udc-filter th.column-dob .sorting-indicators{flex-shrink:0}#udc-filter .column-health_good{width:7em}#udc-filter .column-health_allergies{width:8em}#udc-filter .column-actions{width:7em;white-space:nowrap}#udc-filter .column-actions .button{white-space:nowrap}}');
         wp_add_inline_style('udc-admin', '#udc-filter th.sorted.asc .sorting-indicator.asc:before,#udc-filter th.sorted.desc .sorting-indicator.desc:before{color:#1d2327!important}#udc-filter th.sorted.asc .sorting-indicator.desc:before,#udc-filter th.sorted.desc .sorting-indicator.asc:before{color:#a7aaad!important}');
@@ -107,7 +107,6 @@ class UDC_Admin
             <h1 class="wp-heading-inline"><?php echo esc_html__($this->is_piercing ? 'Piercing Waivers' : 'Tattoo Waivers', 'user-data-collection'); ?></h1>
 
             <?php UDC_QR_Poster::button($this->is_piercing ? 'piercing' : 'tattoo'); ?>
-            <p><code><?php echo esc_html($this->is_piercing ? '[udc_piercing_form]' : '[udc_tattoo_form]'); ?></code></p>
             <form id="udc-filter" method="get">
                 <input type="hidden" name="page"
                     value="<?php echo $this->is_piercing ? 'udc-piercings' : 'udc-submissions'; ?>" />

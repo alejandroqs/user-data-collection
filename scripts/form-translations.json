@@ -59,6 +59,7 @@
       "answer_discuss": "Not sure / discuss in person"
     },
     "admin": {
+      "Form Shortcodes": "Form Shortcodes",
       "Piercings": "Piercings",
       "Piercing Submissions": "Piercing submissions",
       "Accepted document": "Accepted document",
@@ -223,6 +224,7 @@
       "answer_discuss": "No lo sé / prefiero comentarlo presencialmente"
     },
     "admin": {
+      "Form Shortcodes": "Shortcodes de los formularios",
       "Piercings": "Piercings",
       "Piercing Submissions": "Formularios de piercings",
       "Accepted document": "Documento aceptado",
@@ -387,6 +389,7 @@
       "answer_discuss": "Ich bin unsicher / möchte es vor Ort besprechen"
     },
     "admin": {
+      "Form Shortcodes": "Formular-Shortcodes",
       "Piercings": "Piercings",
       "Piercing Submissions": "Piercing-Formulare",
       "Accepted document": "Akzeptiertes Dokument",
@@ -551,6 +554,7 @@
       "answer_discuss": "Non lo so / preferisco parlarne di persona"
     },
     "admin": {
+      "Form Shortcodes": "Shortcode dei moduli",
       "Piercings": "Piercing",
       "Piercing Submissions": "Moduli per piercing",
       "Accepted document": "Documento accettato",
@@ -663,6 +667,7 @@
       "answer_discuss": "Je ne sais pas / à discuter sur place"
     },
     "admin": {
+      "Form Shortcodes": "Shortcodes des formulaires",
       "Piercings": "Piercings",
       "Piercing Submissions": "Formulaires de piercing",
       "Accepted document": "Document accepté",

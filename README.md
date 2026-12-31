@@ -51,10 +51,10 @@ Users with the `manage_options` capability can open the **Waivers** menu (**Desc
 - review upcoming and past appointments;
 - open submission details;
 - read the final **Is a minor** column (**Es menor** in Spanish), with green No / red Yes badges; details show the same badge below date of birth. See [minority display rules](docs/architecture.md#minority-badges) for stored declarations versus calculated age;
-- open **Tattoos** or **Piercings** and copy the corresponding shortcode shown above each list; their page headings are **Tattoo waivers** and **Waivers for piercings** (**Descargos tatuajes** / **Descargos piercings** in Spanish);
+- copy either shortcode from **Form Shortcodes** at the top of **Settings → General**;
 - create, restore, and upload local JSON backups;
 - configure the five language-specific guardian authorization templates under **Settings → General**;
-- configure optional Google Drive, email backup, and frontend design settings;
+- configure optional Google Drive, email backup, and frontend design settings, and choose the email transport in **Settings → Advanced**;
 - download a French A5 QR poster from either service list and configure its colors and destination URLs in **Settings → QR Image**.
 
 The piercing form has no promotional website or review links. Care PDFs use the WordPress home URL automatically, without an editable URL field. Existing records remain in the original section without being retrospectively classified as tattoos.

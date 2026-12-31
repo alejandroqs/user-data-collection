@@ -281,23 +281,10 @@ class UDC_Settings
             </h2>
 
             <?php if ($active_tab === 'general'): ?>
+                <h2><?php esc_html_e('Form Shortcodes', 'user-data-collection'); ?></h2>
+                <p><?php esc_html_e('Tattoos', 'user-data-collection'); ?>: <code>[udc_tattoo_form]</code></p>
+                <p><?php esc_html_e('Piercings', 'user-data-collection'); ?>: <code>[udc_piercing_form]</code></p>
                 <?php UDC_Guardian::render_settings(); ?>
-                <?php $mail_transport = UDC_Email_Sync::mail_transport(); ?>
-                <form method="post" action="options.php">
-                    <?php settings_fields('udc_mail_transport_settings'); ?>
-                    <h2><?php esc_html_e('Email Transport', 'user-data-collection'); ?></h2>
-                    <table class="form-table">
-                        <tr>
-                            <th scope="row"><?php esc_html_e('Email Transport', 'user-data-collection'); ?></th>
-                            <td>
-                                <label><input type="radio" name="udc_mail_transport" value="mail" <?php checked('mail', $mail_transport); ?> /> <?php esc_html_e('PHP mail()', 'user-data-collection'); ?></label><br>
-                                <label><input type="radio" name="udc_mail_transport" value="wordpress" <?php checked('wordpress', $mail_transport); ?> /> <?php esc_html_e('WordPress SMTP plugin', 'user-data-collection'); ?></label>
-                                <p class="description"><?php esc_html_e('PHP mail() uses the server’s local mail facility. WordPress SMTP plugin uses the site’s configured mail integration, such as FluentSMTP. Without a configured integration, WordPress may use its native mail transport.', 'user-data-collection'); ?></p>
-                            </td>
-                        </tr>
-                    </table>
-                    <?php submit_button(); ?>
-                </form>
             <?php elseif ($active_tab == 'gdrive'): ?>
                 <?php if (!empty($last_sync_status)): ?>
                     <?php 
@@ -467,7 +454,23 @@ class UDC_Settings
             <?php elseif ($active_tab == 'qr'): ?>
                 <?php UDC_QR_Poster::settings(); ?>
             <?php elseif ($active_tab == 'advanced'): ?>
-                <h3><?php esc_html_e('Submission Diagnostics', 'user-data-collection'); ?></h3>
+                <?php $mail_transport = UDC_Email_Sync::mail_transport(); ?>
+                <form method="post" action="options.php">
+                    <?php settings_fields('udc_mail_transport_settings'); ?>
+                    <h2><?php esc_html_e('Email Transport', 'user-data-collection'); ?></h2>
+                    <table class="form-table">
+                        <tr>
+                            <th scope="row"><?php esc_html_e('Email Transport', 'user-data-collection'); ?></th>
+                            <td>
+                                <label><input type="radio" name="udc_mail_transport" value="mail" <?php checked('mail', $mail_transport); ?> /> <?php esc_html_e('PHP mail()', 'user-data-collection'); ?></label><br>
+                                <label><input type="radio" name="udc_mail_transport" value="wordpress" <?php checked('wordpress', $mail_transport); ?> /> <?php esc_html_e('WordPress SMTP plugin', 'user-data-collection'); ?></label>
+                                <p class="description"><?php esc_html_e('PHP mail() uses the server’s local mail facility. WordPress SMTP plugin uses the site’s configured mail integration, such as FluentSMTP. Without a configured integration, WordPress may use its native mail transport.', 'user-data-collection'); ?></p>
+                            </td>
+                        </tr>
+                    </table>
+                    <?php submit_button(null, 'primary', 'udc_save_mail_transport'); ?>
+                </form>
+                <h2><?php esc_html_e('Submission Diagnostics', 'user-data-collection'); ?></h2>
                 <form method="post" action="options.php">
                     <?php settings_fields('udc_diagnostic_settings'); ?>
                     <?php $this->render_diagnostic_email_configuration_notice($diagnostic_settings); ?>

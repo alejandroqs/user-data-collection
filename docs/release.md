@@ -12,9 +12,15 @@
 
 ## Current version metadata
 
-The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.5`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.5`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
+The active plugin header and `UDC_DB_VERSION` in `user-data-collection.php` both report `1.15.6`. `package.json`, `package-lock.json` and POT/PO/MO project metadata also report `1.15.6`. Plugin, schema marker, npm, asset cache keys and translation versions remain synchronized with the release gate. The catalog build/check procedure is in [Development and quality](development-and-quality.md). Active code is authoritative for the plugin and schema version.
 
 The local tags include `v1.5.0`, earlier `v1.x` tags, and the historical unprefixed tags `1.4.2`, `1.4.1`, and `1.4.0`. The `vX.Y.Z` convention matches the workflow's `v*` trigger; the historical unprefixed tags do not. This document does not claim whether a remote release was created for any tag.
+
+## Release 1.15.6
+
+**Verified from source.** Both form shortcodes moved from the administrative lists to the top of General settings. The email transport form now appears first in Advanced settings.
+
+**Verified locally.** In an isolated WordPress and MySQL installation, Edge confirmed the location of both sections, the removal of the shortcodes from both lists and persistence of both email transport choices through the Settings API. The package passed PHP lint, runtime hash and ZIP integrity checks. Validation used a direct extraction and activation of the ZIP.
 
 ## Release 1.15.5
 

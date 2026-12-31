@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: User Data Collection 1.15.5\n"
+"Project-Id-Version: User Data Collection 1.15.6\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:00+0000\n"
-"PO-Revision-Date: 2026-12-30 22:00+0000\n"
+"POT-Creation-Date: 2026-12-31 17:35+0000\n"
+"PO-Revision-Date: 2026-12-31 17:35+0000\n"
 "Last-Translator: Alejandro Quesada\n"
 "Language-Team: German\n"
 "Language: de_DE\n"
@@ -1307,3 +1307,8 @@ msgstr "Nicht sicher"
 #: includes/class-udc-list-table.php
 msgid "Full name"
 msgstr "Vollständiger Name"
+
+#. Default form translation; client wording review remains separate.
+#: includes/class-udc-settings.php
+msgid "Form Shortcodes"
+msgstr "Formular-Shortcodes"

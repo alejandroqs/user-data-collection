@@ -148,9 +148,9 @@ Move completed items to a Closed items section with the completion date, change 
 
 ## UDC-MAIL-01-LIVE - Transport integration acceptance
 
-**Open:** the repository's synthetic test fixture does not contain a complete WordPress installation or FluentSMTP. PHP mailer and `wp_mail()` routing are covered with local doubles, but persistence through real Settings API requests and routing through a configured SMTP integration are not verified.
+**Open:** the repository's synthetic test fixture does not contain a complete WordPress installation or FluentSMTP. PHP mailer and `wp_mail()` routing are covered with local doubles. Edge verified both choices persist through real Settings API requests in isolated WordPress for [1.15.6](release.md#release-1156). Routing through a configured SMTP integration remains open.
 
-**Next action:** In a disposable WordPress installation with FluentSMTP and a capture transport, verify both saved transport choices, the General form separation, exactly one route per send, and backup attachment preservation. Do not use production backups or deliver real email.
+**Next action:** In a disposable WordPress installation with FluentSMTP and a capture transport, verify exactly one route per send for each transport choice and confirm backup attachment preservation. Do not use production backups or deliver real email.
 
 ## ADMIN-LIST-02 — Administrative list columns and default order
 
